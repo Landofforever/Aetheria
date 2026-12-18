@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aetheria Online — 3D MMORPG Starter</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="Aetheria Online 3D world"></canvas>
+
+    <!-- ============================== HUD ============================== -->
+    <div id="hud" class="hidden">
+      <header class="hud-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <div class="brand-title">AETHERIA ONLINE</div>
+            <div class="brand-sub">Vale of Dawn · Build 0.1</div>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <span class="online-chip"><span class="dot"></span>1 online · you</span>
+          <button type="button" class="hud-btn" data-open-guide>
+            <span class="kbd">H</span> Dev Guide
+          </button>
+        </div>
+      </header>
+
+      <aside class="quest-panel" aria-label="Quest tracker">
+        <div class="panel-label">Quest · Proving Grounds</div>
+        <h2 class="quest-title">Awaken the Vale</h2>
+        <ul class="quest-list">
+          <li data-quest="explore">
+            <span class="tick" aria-hidden="true"></span>
+            <div>
+              <strong>Explore the Emerald Vale</strong>
+              <small>Walk away from the gate plaza</small>
+            </div>
+          </li>
+          <li data-quest="runes">
+            <span class="tick" aria-hidden="true"></span>
+            <div>
+              <strong>Awaken the runestones</strong>
+              <small id="rune-progress">0 of 3 awakened</small>
+            </div>
+          </li>
+          <li data-quest="gate">
+            <span class="tick" aria-hidden="true"></span>
+            <div>
+              <strong>Return to the Aether Gate</strong>
+              <small>Only after all three runes wake</small>
+            </div>
+          </li>
+        </ul>
+      </aside>
+
+      <div class="controls-hint" aria-label="Controls">
+        <span><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> Move</span>
+        <span><span class="kbd">Shift</span> Sprint</span>
+        <span><span class="kbd">Space</span> Jump</span>
+        <span><span class="kbd">Drag</span> Look</span>
+        <span><span class="kbd">Wheel</span> Zoom</span>
+        <span><span class="kbd">H</span> Dev Guide</span>
+      </div>
+
+      <div id="toasts" aria-live="polite"></div>
+    </div>
+
+    <!-- ============================ WELCOME ============================ -->
+    <div id="welcome" class="overlay welcome-overlay">
+      <div class="welcome-card">
+        <div class="eyebrow">JavaScript · WebGL · Three.js</div>
+        <h1 class="game-title">Aetheria <span>Online</span></h1>
+        <p class="welcome-lead">
+          A 3D MMORPG starter world for two developers. Walk the vale, wake the runestones and
+          learn the Git loop you and your teammate will use every day.
+        </p>
+        <label class="field-label" for="player-name">Your adventurer name</label>
+        <div class="welcome-row">
+          <input id="player-name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Wanderer" />
+          <button type="button" id="enter-world" class="btn btn-primary">Enter the Vale</button>
+        </div>
+        <button type="button" class="btn btn-ghost" data-open-guide>Read the Dev Guide first</button>
+        <p class="welcome-foot">Press <span class="kbd">H</span> at any time to open the Dev Guide.</p>
+      </div>
+    </div>
+
+    <!-- ============================= GUIDE ============================= -->
+    <div id="guide" class="overlay guide-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="guide-panel">
+        <header class="guide-head">
+          <div class="guide-head-text">
+            <div class="eyebrow">Team handbook</div>
+            <h2 id="guide-title">Adventurer's Dev Guide</h2>
+            <p>How to build, share and sync Aetheria Online with two developers and Freebuff.</p>
+          </div>
+          <button type="button" id="guide-close" class="icon-btn" aria-label="Close guide">✕</button>
+        </header>
+
+        <nav class="guide-tabs" role="tablist" aria-label="Guide sections">
+          <button type="button" class="tab is-active" role="tab" data-tab="start">Start Here</button>
+          <button type="button" class="tab" role="tab" data-tab="git">Git Daily Loop</button>
+          <button type="button" class="tab" role="tab" data-tab="branch">Branches &amp; Conflicts</button>
+          <button type="button" class="tab" role="tab" data-tab="collab">Freebuff Collab</button>
+          <button type="button" class="tab" role="tab" data-tab="tips">Team Tips</button>
+        </nav>
+
+        <div class="guide-body">
+          <!-- ======================= START HERE ======================= -->
+          <section class="guide-section is-active" data-panel="start">
+            <p class="lead">
+              Two people, one world. This starter is a small 3D WebGL game built with JavaScript and
+              Three.js. You own the code together through GitHub. This page shows the safe way to do it.
+            </p>
+
+            <div class="callout tip">
+              <strong>Read this first.</strong> The simple rule for two developers:
+              <em>pull before you start, commit small changes, push at the end.</em> Every other step on
+              this page is a detail of that rule.
+            </div>
+
+            <h3>1. Run the game on your computer</h3>
+            <ol class="steps">
+              <li>
+                <div class="step-body">
+                  <strong>Install Node.js</strong>
+                  <p>Use Node.js 20 or newer. Check it with:</p>
+                  <div class="code-block"><pre><code>node -v</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Get the code and start the dev server</strong>
+                  <p>Run these commands in the project folder. The last line opens the game in your browser.</p>
+                  <div class="code-block"><pre><code>npm install
+npm run dev</code></pre></div>
+                  <p>Open <code>http://127.0.0.1:5173</code>. Keep the terminal open while you work.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Check the build before you push</strong>
+                  <p>This catches broken code before your teammate pulls it.</p>
+                  <div class="code-block"><pre><code>npm run build</code></pre></div>
+                </div>
+              </li>
+            </ol>
+
+            <h3>2. Know where things live</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Path</th><th>What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>index.html</code></td><td>Page shell, HUD, welcome screen and this guide.</td></tr>
+                  <tr><td><code>src/style.css</code></td><td>All UI styles: HUD, menus and the guide.</td></tr>
+                  <tr><td><code>src/main.js</code></td><td>Game loop, input, camera, quests and UI wiring.</td></tr>
+                  <tr><td><code>src/ui.js</code></td><td>HUD, guide tabs, copy buttons and toasts.</td></tr>
+                  <tr><td><code>src/game/world.js</code></td><td>The 3D world: terrain, trees, gate, runestones, lights.</td></tr>
+                  <tr><td><code>src/game/player.js</code></td><td>The player character, movement, jump and animation.</td></tr>
+                  <tr><td><code>README.md</code></td><td>The same quick start and Git steps, outside the game.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>3. Open this guide in the game</h3>
+            <p>
+              Press <span class="kbd">H</span> or click <strong>Dev Guide</strong> in the top-right
+              corner. <span class="kbd">Esc</span> closes it. You can edit the guide text in
+              <code>index.html</code>; ask Freebuff if you want help.
+            </p>
+          </section>
+
+          <!-- ======================= GIT DAILY LOOP ======================= -->
+          <section class="guide-section" data-panel="git">
+            <p class="lead">
+              Git saves your work in steps and sends it to GitHub. GitHub is the shared copy that
+              both of you can reach. Think of it as four boxes.
+            </p>
+
+            <div class="flow">
+              <div class="flow-step"><span class="flow-num">1</span><strong>Edit files</strong><small>Your folder on disk</small></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span class="flow-num">2</span><strong><code>git add</code></strong><small>Choose changes</small></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span class="flow-num">3</span><strong><code>git commit</code></strong><small>Save a snapshot</small></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span class="flow-num">4</span><strong><code>git push</code></strong><small>Send to GitHub</small></div>
+            </div>
+            <p class="flow-caption">Your teammate then runs <code>git pull</code> to bring the snapshot to their computer.</p>
+
+            <h3>Every session, in order</h3>
+            <ol class="steps">
+              <li>
+                <div class="step-body">
+                  <strong>Start: pull the latest work</strong>
+                  <p>Always do this first. It grabs changes your teammate pushed while you were away.</p>
+                  <div class="code-block"><pre><code>git pull</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Work: make one small change and test it</strong>
+                  <p>Run <code>npm run dev</code> and try your change in the browser. Keep it small: one feature or one fix.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Check what changed</strong>
+                  <p>See every file you edited. Nothing is saved by Git yet.</p>
+                  <div class="code-block"><pre><code>git status</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Stage your changes</strong>
+                  <p>This marks the files you want in the next snapshot. The dot means "all changes in this folder".</p>
+                  <div class="code-block"><pre><code>git add .</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Commit: save the snapshot</strong>
+                  <p>Write a short message that says what you did. Keep it in the present tense.</p>
+                  <div class="code-block"><pre><code>git commit -m "Add runestone glow and quest toasts"</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Push: send it to GitHub</strong>
+                  <p>Now your teammate can see it. Do this at the end of every session, not once a week.</p>
+                  <div class="code-block"><pre><code>git push</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Pull: the other person gets your work</strong>
+                  <p>Tell your teammate you pushed. They run this in their project folder:</p>
+                  <div class="code-block"><pre><code>git pull</code></pre></div>
+                  <p>They then reload the browser to see the new code.</p>
+                </div>
+              </li>
+            </ol>
+
+            <h3>Good commit messages</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Use this</th><th>Not this</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>Add jump animation</code></td><td><code>stuff</code></td></tr>
+                  <tr><td><code>Fix camera clipping into hills</code></td><td><code>fix</code></td></tr>
+                  <tr><td><code>Update Dev Guide Git steps</code></td><td><code>final final v2</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>If <code>git push</code> is rejected</h3>
+            <p>Your teammate pushed first. That is normal. Pull their work, then push again:</p>
+            <div class="code-block"><pre><code>git pull
+git push</code></pre></div>
+
+            <h3>Cheat sheet</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Command</th><th>What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>git pull</code></td><td>Get new work from GitHub.</td></tr>
+                  <tr><td><code>git status</code></td><td>See changed files and which are staged.</td></tr>
+                  <tr><td><code>git add .</code></td><td>Stage all changes.</td></tr>
+                  <tr><td><code>git commit -m "message"</code></td><td>Save a snapshot with a message.</td></tr>
+                  <tr><td><code>git push</code></td><td>Send your commits to GitHub.</td></tr>
+                  <tr><td><code>git log --oneline</code></td><td>See the recent history.</td></tr>
+                  <tr><td><code>git restore filename</code></td><td>Throw away changes to one file. Careful: this cannot be undone.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ==================== BRANCHES & CONFLICTS ==================== -->
+          <section class="guide-section" data-panel="branch">
+            <h3>What is a branch?</h3>
+            <p>
+              A branch is your own line of work. You make changes there without touching
+              <code>main</code>, the shared line. When the work is ready and tested, you merge it
+              back into <code>main</code>.
+            </p>
+
+            <h3>Working on a feature branch</h3>
+            <ol class="steps">
+              <li>
+                <div class="step-body">
+                  <strong>Start from the latest main</strong>
+                  <div class="code-block"><pre><code>git switch main
+git pull
+git switch -c feature/quest-rewards</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Work, commit, and push the branch</strong>
+                  <p>The first push needs <code>-u</code> to link the branch to GitHub.</p>
+                  <div class="code-block"><pre><code>git add .
+git commit -m "Add coin reward for runestones"
+git push -u origin feature/quest-rewards</code></pre></div>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Open a Pull Request on GitHub</strong>
+                  <p>Open the repo on github.com. Click <strong>Compare &amp; pull request</strong>, add a short title, then click <strong>Create pull request</strong>. After a quick check, click <strong>Merge pull request</strong>.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Both of you update main</strong>
+                  <div class="code-block"><pre><code>git switch main
+git pull</code></pre></div>
+                </div>
+              </li>
+            </ol>
+
+            <div class="callout">
+              <strong>Small team shortcut.</strong> If you both prefer to work straight on
+              <code>main</code>, that is fine for tiny changes. Still pull first, commit small, and
+              never edit the same file at the same time.
+            </div>
+
+            <h3>Merge conflicts</h3>
+            <p>
+              A conflict happens when two people change the same lines of the same file. Git cannot
+              guess which version is right, so it asks you. This is not an error. It is a normal step.
+            </p>
+            <ol class="steps">
+              <li>
+                <div class="step-body">
+                  <strong>Pull and open the listed files</strong>
+                  <p>Git prints <code>CONFLICT (content): Merge conflict in ...</code>. Open each listed file in your editor.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Pick the right code</strong>
+                  <p>Git marks the two versions with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Keep the code you want, delete the markers and the version you do not want.</p>
+                  <div class="code-block"><pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const speed = 9.4;
+=======
+const speed = 8.5;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/quest-rewards</code></pre></div>
+                  <p>Ask Freebuff: <em>"Help me resolve this merge conflict and explain both sides."</em></p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Test, then finish the merge</strong>
+                  <div class="code-block"><pre><code>npm run build
+git add .
+git commit -m "Resolve merge conflict in player movement"
+git push</code></pre></div>
+                </div>
+              </li>
+            </ol>
+            <div class="callout warn">
+              <strong>Changed your mind mid-merge?</strong> Run <code>git merge --abort</code> to go
+              back to how things were before the pull. Nothing is lost.
+            </div>
+            <p>
+              <strong>Never use <code>git push --force</code></strong> unless you both agree first. It
+              can erase your teammate's commits on GitHub.
+            </p>
+          </section>
+
+          <!-- ===================== FREEBUFF COLLAB ===================== -->
+          <section class="guide-section" data-panel="collab">
+            <p class="lead">
+              Freebuff has two ways to share. A <strong>Cloud project</strong> lets your teammate open
+              the project in the browser workspace. <strong>GitHub</strong> keeps both computers and
+              Cloud on the same history. Use both together.
+            </p>
+
+            <h3>Step 1 · Put the project on GitHub (one time)</h3>
+            <ol class="steps">
+              <li>
+                <div class="step-body">
+                  <strong>Create an empty repository</strong>
+                  <p>Go to github.com, click <strong>+</strong>, then <strong>New repository</strong>. Give it a name, such as <code>aetheria-online</code>. Do not add a README, because the project already has one.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Connect GitHub in Freebuff Desktop</strong>
+                  <p>Open <strong>Settings → Connections → GitHub</strong>, click <strong>Connect GitHub</strong>, and install the Freebuff hub app for the repository. It needs <strong>read and write</strong> access to push and pull.</p>
+                  <p>In a Cloud project, use the <strong>GitHub button</strong> in the project header instead.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Send the code up the first time</strong>
+                  <p>If you started from a local folder, run this once with your own repository URL:</p>
+                  <div class="code-block"><pre><code>git init
+git add .
+git commit -m "Initial commit: Aetheria Online starter"
+git branch -M main
+git remote add origin https://github.com/&lt;your-username&gt;/aetheria-online.git
+git push -u origin main</code></pre></div>
+                </div>
+              </li>
+            </ol>
+
+            <h3>Step 2 · Invite your teammate to the Cloud project</h3>
+            <ol class="steps">
+              <li>
+                <div class="step-body">
+                  <strong>Open the project in the browser workspace</strong>
+                  <p>Load your Aetheria project on freebuff.com.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Open Members</strong>
+                  <p>Click <strong>Members</strong>, next to <strong>Publish</strong>. You can also open the project's three-dot menu and choose <strong>Share</strong>.</p>
+                </div>
+              </li>
+              <li>
+                <div class="step-body">
+                  <strong>Enter their Freebuff email and click Invite</strong>
+                  <p>Use the exact email on their Freebuff account. The invite often lands in Gmail's <strong>Promotions</strong> tab or in spam. Ask them to check there first.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="callout tip">
+              <strong>Who pays?</strong> Each person uses their own Freebuff account, session and
+              freebucks. Your balance is not spent by their work. Only access to the project is shared.
+            </div>
+
+            <h3>Step 3 · Join the project on the other computer</h3>
+            <p><strong>From Freebuff Cloud:</strong> accept the email invite, then open the project in the browser workspace. Ask the agent to <em>"pull from GitHub and align the project"</em>, then check the live preview.</p>
+            <p><strong>From a local folder:</strong></p>
+            <div class="code-block"><pre><code>git clone https://github.com/&lt;your-username&gt;/aetheria-online.git
+cd aetheria-online
+npm install
+npm run dev</code></pre></div>
+
+            <h3>Step 4 · Work together without losing changes</h3>
+            <ul class="bullets">
+              <li><strong>Each Cloud chat has its own copy of the files.</strong> An unfinished edit in one chat is not visible in another chat. Commit and push when a change should be shared.</li>
+              <li><strong>In a Cloud chat</strong>, ask the agent in plain words: <em>"commit and push my changes"</em>. On the other side: <em>"pull from GitHub"</em>.</li>
+              <li><strong>Cloud does not copy changes back to your local folder by itself.</strong> Push from Cloud, then run <code>git pull</code> locally.</li>
+              <li><strong>The preview is the truth.</strong> If the preview renders, the change works. Take a look before you tell your teammate it is ready.</li>
+            </ul>
+
+            <h3>Team rules for Freebuff</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Situation</th><th>What to do</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>You both edit the same file</td><td>Stop and agree who owns the file first.</td></tr>
+                  <tr><td>An edit looks missing</td><td>It is probably in the other Cloud chat's copy. Open that chat, or pull from GitHub.</td></tr>
+                  <tr><td>A push is rejected</td><td>Pull first, fix any conflict, then push again.</td></tr>
+                  <tr><td>The repository is missing from Freebuff's picker</td><td>Click <strong>Manage GitHub access</strong> and add the repository.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ========================= TEAM TIPS ========================= -->
+          <section class="guide-section" data-panel="tips">
+            <h3>Split the work by area</h3>
+            <p>Two people, two areas. This keeps you out of each other's files and out of conflicts.</p>
+            <div class="cards">
+              <div class="card">
+                <div class="card-tag">Developer A</div>
+                <strong>World &amp; visuals</strong>
+                <p>Terrain, trees, lighting, sky, runestones in <code>src/game/world.js</code>.</p>
+              </div>
+              <div class="card">
+                <div class="card-tag">Developer B</div>
+                <strong>Gameplay &amp; UI</strong>
+                <p>Player movement in <code>src/game/player.js</code>, quests in <code>src/main.js</code>, panel styles in <code>src/style.css</code>.</p>
+              </div>
+            </div>
+
+            <h3>Seven rules that prevent pain</h3>
+            <ol class="numbered">
+              <li><strong>Pull before you start every session.</strong> Always.</li>
+              <li><strong>Commit small.</strong> One feature or one fix per commit.</li>
+              <li><strong>One owner per file at a time.</strong> Say "I am editing <code>main.js</code>" in chat.</li>
+              <li><strong>Run <code>npm run build</code> before you push.</strong> Broken code blocks your teammate.</li>
+              <li><strong>Push at the end of every session.</strong> GitHub is the backup.</li>
+              <li><strong>Never commit secrets.</strong> No keys or passwords. <code>.gitignore</code> already hides <code>node_modules</code>, <code>dist</code> and <code>.env</code>.</li>
+              <li><strong>No force pushes.</strong> If push fails, pull first.</li>
+            </ol>
+
+            <h3>Work well with the Freebuff agent</h3>
+            <div class="cards">
+              <div class="card">
+                <strong>Ask in small steps</strong>
+                <p>"Add a sprint bar to the HUD" works better than "finish the game".</p>
+              </div>
+              <div class="card">
+                <strong>Ask it to explain</strong>
+                <p>"Explain what <code>player.js</code> does, line by line." Learning is part of the job.</p>
+              </div>
+              <div class="card">
+                <strong>Check before you commit</strong>
+                <p>"What files changed, and how do I test it?" Then run the game.</p>
+              </div>
+              <div class="card">
+                <strong>Write the plan first</strong>
+                <p>"Make a short plan. Do not edit files yet." Then approve it.</p>
+              </div>
+            </div>
+
+            <h3>Roadmap after this starter</h3>
+            <p>This world is one player on one screen. A real MMORPG adds these next, one at a time:</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Stage</th><th>Goal</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1 · Done in this starter</td><td>3D world, movement, camera, jump, quest, Dev Guide.</td></tr>
+                  <tr><td>2 · Accounts</td><td>Sign up and log in, so each player has a name and a saved character.</td></tr>
+                  <tr><td>3 · Shared world</td><td>A WebSocket server that tells every player where the others are.</td></tr>
+                  <tr><td>4 · Chat &amp; friends</td><td>Send messages and see who is online.</td></tr>
+                  <tr><td>5 · Risk &amp; reward</td><td>Enemies, combat, loot and an inventory.</td></tr>
+                  <tr><td>6 · Persistence</td><td>A database for characters, items and progress.</td></tr>
+                  <tr><td>7 · Launch</td><td>Deploy the site and share the link with friends.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Learn more</h3>
+            <ul class="bullets">
+              <li>Three.js manual: <span class="url">threejs.org/manual</span></li>
+              <li>Git basics: <span class="url">git-scm.com/book/en/v2</span></li>
+              <li>Freebuff docs (collaborators and Git): <span class="url">docs.freebuff.page</span></li>
+            </ul>
+          </section>
+        </div>
+
+        <footer class="guide-foot">
+          <span>Tip: edit this guide in <code>index.html</code> and keep it up to date.</span>
+          <span><span class="kbd">Esc</span> or <span class="kbd">H</span> closes this guide.</span>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
